@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Major Events Plan 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --man: #185FA5;
+    --bir: #A32D2D;
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --muted: #6b6a65;
+    --today: #E24B4A;
+    --radius: 8px;
+    --font: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412;
+      --surface: #1e1e1b;
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.15);
+      --text: #e8e6e0;
+      --muted: #888780;
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+  }
+  header h1 {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+  }
+  header span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ldot {
+    width: 11px; height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .leg-note { margin-left: auto; font-size: 12px; }
+  .today-note { color: var(--today); font-size: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  #timeline-wrap { position: relative; overflow-x: auto; }
+  canvas { display: block; }
+
+  .tooltip {
+    position: absolute;
+    background: var(--surface);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 9px 13px;
+    font-size: 12px;
+    line-height: 1.65;
+    pointer-events: none;
+    display: none;
+    max-width: 270px;
+    z-index: 20;
+    color: var(--text);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .tooltip strong { font-weight: 500; display: block; margin-bottom: 2px; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.5rem 0 0.6rem;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { position: sticky; top: 0; background: var(--surface); z-index: 2; }
+  th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  td {
+    padding: 5px 8px;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(0,0,0,0.02); }
+  @media (prefers-color-scheme: dark) {
+    tbody tr:hover td { background: rgba(255,255,255,0.03); }
+  }
+
+  input[type=text], input[type=date], select {
+    font-size: 12px;
+    font-family: var(--font);
+    padding: 4px 7px;
+    width: 100%;
+    border: 0.5px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+  input[type=date] { font-family: var(--font-mono); font-size: 11px; }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+
+  .badge {
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500; white-space: nowrap; display: inline-block;
+  }
+  .s-confirmed { background: #eaf3de; color: #27500a; }
+  .s-pencil    { background: #faeeda; color: #633806; }
+  .s-quoted    { background: #faece7; color: #712b13; }
+  @media (prefers-color-scheme: dark) {
+    .s-confirmed { background: #1a2e0d; color: #9fd660; }
+    .s-pencil    { background: #2a1f08; color: #e9a94a; }
+    .s-quoted    { background: #2a1008; color: #e0714a; }
+  }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+  .btn {
+    font-size: 13px; font-family: var(--font);
+    padding: 7px 16px; cursor: pointer;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    transition: background 0.12s;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn-del {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 18px; padding: 0 4px; line-height: 1;
+    transition: color 0.12s;
+  }
+  .btn-del:hover { color: var(--today); }
+
+  .depot-pill {
+    display: inline-block; font-size: 11px; font-weight: 500;
+    font-family: var(--font-mono);
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .dp-man { background: #e6f1fb; color: #185FA5; }
+  .dp-bir { background: #fcebeb; color: #A32D2D; }
+  @media (prefers-color-scheme: dark) {
+    .dp-man { background: #0c2a50; color: #85b7eb; }
+    .dp-bir { background: #3a0f0f; color: #f09595; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Major Events Plan 2026</h1>
+  <span>Updated: <span id="updated-date"></span></span>
+</header>
+
+<div class="legend">
+  <span><span class="ldot" style="background:var(--man)"></span>Manchester (MAN)</span>
+  <span><span class="ldot" style="background:var(--bir)"></span>Birmingham (BIR)</span>
+  <span style="font-size:12px;">Solid = confirmed &nbsp;·&nbsp; Faded / dashed = pencil or quoted</span>
+  <span class="leg-note today-note">— today</span>
+</div>
+
+<div class="card">
+  <div id="timeline-wrap">
+    <canvas id="tl"></canvas>
+    <div class="tooltip" id="tip"></div>
+  </div>
+</div>
+
+<p class="section-label">Event data</p>
+
+<div class="card" style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>Event name</th>
+        <th>Event ID</th>
+        <th>Ship site</th>
+        <th>Ship date</th>
+        <th>Return site</th>
+        <th>Pick-up date</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="btn-row">
+  <button class="btn" onclick="addRow()">+ Add event</button>
+</div>
+
+<script>
+document.getElementById('updated-date').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+const MAN_COL = '#185FA5';
+const BIR_COL = '#A32D2D';
+
+let events = [
+  {id:0,name:'IOW 26 - Main Stage',eventId:'EMAN000763',shipSite:'MAN',shipDate:'2026-06-16',returnSite:'MAN',pickupDate:'2026-06-23',status:'Confirmed'},
+  {id:1,name:'CRYSTAL PALACE PARK 2026 - Main Stage',eventId:'ELON000718',shipSite:'MAN',shipDate:'2026-06-23',returnSite:'BIR',pickupDate:'2026-07-06',status:'Confirmed'},
+  {id:2,name:'FINSBURY PARK Concerts',eventId:'EMAN000745',shipSite:'MAN',shipDate:'2026-06-30',returnSite:'MAN',pickupDate:'2026-07-07',status:'Confirmed'},
+  {id:3,name:'SZIGET FESTIVAL 2026 - Main Stage',eventId:'EMAN000441',shipSite:'MAN',shipDate:'2026-08-01',returnSite:'MAN',pickupDate:'2026-08-22',status:'Confirmed'},
+  {id:4,name:'DOWNLOAD FESTIVAL 2026 - MAIN STAGE',eventId:'EBIR001083',shipSite:'BIR',shipDate:'2026-06-06',returnSite:'BIR',pickupDate:'2026-06-15',status:'Confirmed'},
+  {id:5,name:'NEW WINE 2026',eventId:'EMAN000753',shipSite:'MAN',shipDate:'2026-07-24',returnSite:'MAN',pickupDate:'2026-08-04',status:'Heavy Pencil'},
+  {id:6,name:'THE PRODIGY 2026 - MK BOWL',eventId:'EMAN000643',shipSite:'MAN',shipDate:'2026-08-19',returnSite:'MAN',pickupDate:'2026-08-24',status:'Confirmed'},
+  {id:7,name:'BIG CHURCH FESTIVAL 2026',eventId:'EMAN000752',shipSite:'MAN',shipDate:'2026-08-25',returnSite:'MAN',pickupDate:'2026-08-31',status:'Confirmed'},
+  {id:8,name:'LATITUDE 2026 - OBELISK STAGE',eventId:'EBIR001092',shipSite:'BIR',shipDate:'2026-07-20',returnSite:'BIR',pickupDate:'2026-07-27',status:'Confirmed'},
+  {id:9,name:'LATITUDE 2026 - COMEDY',eventId:'EBIR001092',shipSite:'BIR',shipDate:'2026-07-19',returnSite:'BIR',pickupDate:'2026-07-27',status:'Confirmed'},
+  {id:10,name:'LATITUDE 2026 - WATERFRONT',eventId:'EBIR001092',shipSite:'BIR',shipDate:'2026-07-19',returnSite:'BIR',pickupDate:'2026-07-27',status:'Confirmed'},
+  {id:11,name:'READING 2026 - MAIN STAGE',eventId:'EBIR001101',shipSite:'BIR',shipDate:'2026-08-25',returnSite:'BIR',pickupDate:'2026-09-01',status:'Confirmed'},
+  {id:12,name:'READING 2026 - CHEVRON',eventId:'EBIR001101',shipSite:'BIR',shipDate:'2026-08-25',returnSite:'BIR',pickupDate:'2026-09-01',status:'Confirmed'},
+  {id:13,name:'LEEDS FESTIVAL 2026 - MAIN STAGE',eventId:'EBIR001100',shipSite:'BIR',shipDate:'2026-08-25',returnSite:'BIR',pickupDate:'2026-09-01',status:'Confirmed'},
+  {id:14,name:'LEEDS FESTIVAL 2026 - CHEVRON',eventId:'EBIR001100',shipSite:'BIR',shipDate:'2026-08-25',returnSite:'BIR',pickupDate:'2026-09-01',status:'Confirmed'},
+  {id:15,name:'VICTORIOUS FESTIVAL 2026',eventId:'EMAN000739',shipSite:'MAN',shipDate:'2026-08-25',returnSite:'BIR',pickupDate:'2026-08-31',status:'Confirmed'},
+  {id:16,name:'CAMP BESTIVAL 2026',eventId:'EBIR001087',shipSite:'BIR',shipDate:'2026-07-27',returnSite:'BIR',pickupDate:'2026-08-03',status:'Confirmed'},
+  {id:17,name:'AF LIVE - BOOMTOWN 2026',eventId:'EBIR001097',shipSite:'BIR',shipDate:'2026-08-10',returnSite:'BIR',pickupDate:'2026-08-17',status:'Quoted'},
+  {id:18,name:'END OF THE ROAD 2026 - WOODS STAGE',eventId:'EBIR001076',shipSite:'BIR',shipDate:'2026-09-01',returnSite:'BIR',pickupDate:'2026-09-08',status:'Confirmed'},
+  {id:19,name:'Brighton Pride',eventId:'ELON000737',shipSite:'BIR',shipDate:'2026-07-28',returnSite:'BIR',pickupDate:'2026-08-04',status:'Confirmed'},
+  {id:20,name:'Rewind',eventId:'ELON000769',shipSite:'BIR',shipDate:'2026-08-20',returnSite:'BIR',pickupDate:'2026-08-24',status:'Confirmed'},
+  {id:21,name:'STATE FAYRE 2026',eventId:'EBIR001111',shipSite:'BIR',shipDate:'2026-06-23',returnSite:'BIR',pickupDate:'2026-06-29',status:'Confirmed'},
+  {id:22,name:'END OF THE ROAD 2026 - GARDEN STAGE',eventId:'EBIR001076',shipSite:'BIR',shipDate:'2026-09-02',returnSite:'BIR',pickupDate:'2026-09-08',status:'Confirmed'},
+  {id:23,name:'LIME 2026 (Llangollen Live)',eventId:'EMAN000691',shipSite:'MAN',shipDate:'2026-06-22',returnSite:'MAN',pickupDate:'2026-07-13',status:'Confirmed'},
+];
+let nextId = 24;
+
+function packLanes(evList) {
+  const sorted = [...evList].sort((a,b)=>a.shipDate<b.shipDate?-1:1);
+  const laneFree = [];
+  const result = [];
+  for(const ev of sorted){
+    const ship = new Date(ev.shipDate+'T00:00:00');
+    const pickup = new Date(ev.pickupDate+'T00:00:00');
+    let placed = false;
+    for(let li=0;li<laneFree.length;li++){
+      if(laneFree[li]<=ship){ laneFree[li]=pickup; result.push({lane:li,ev}); placed=true; break; }
+    }
+    if(!placed){ laneFree.push(pickup); result.push({lane:laneFree.length-1,ev}); }
+  }
+  return {assignments:result, laneCount:laneFree.length};
+}
+
+const canvas = document.getElementById('tl');
+const ctx = canvas.getContext('2d');
+const tip = document.getElementById('tip');
+
+const PAD_L=120, PAD_R=24, PAD_T=40;
+const BAR_H=20, BAR_GAP=5, LANE_PAD=4;
+const SEC_H=26, SEC_GAP=18;
+
+let hits=[];
+
+function isDarkMode(){ return matchMedia('(prefers-color-scheme: dark)').matches; }
+
+function drawTimeline(){
+  const manEvs=events.filter(e=>e.shipSite==='MAN');
+  const birEvs=events.filter(e=>e.shipSite==='BIR');
+  const {assignments:manA,laneCount:manL}=packLanes(manEvs);
+  const {assignments:birA,laneCount:birL}=packLanes(birEvs);
+
+  const allD=events.flatMap(e=>[new Date(e.shipDate+'T00:00:00'),new Date(e.pickupDate+'T00:00:00')]);
+  if(!allD.length) return;
+  const minD=new Date(Math.min(...allD)); minD.setDate(minD.getDate()-5);
+  const maxD=new Date(Math.max(...allD)); maxD.setDate(maxD.getDate()+5);
+  const span=maxD-minD;
+
+  const laneH=BAR_H+BAR_GAP;
+  const manBH=SEC_H+manL*laneH+LANE_PAD;
+  const birBH=SEC_H+birL*laneH+LANE_PAD;
+  const totalH=PAD_T+manBH+SEC_GAP+birBH+20;
+
+  const dark=isDarkMode();
+  const cw=Math.max(820, document.getElementById('timeline-wrap').clientWidth-2);
+  canvas.width=cw; canvas.height=totalH;
+  canvas.style.width=cw+'px'; canvas.style.height=totalH+'px';
+
+  const chartW=cw-PAD_L-PAD_R;
+  function xd(d){ return PAD_L+((d-minD)/span)*chartW; }
+  function xp(s){ return xd(new Date(s+'T00:00:00')); }
+
+  const muted=dark?'#888780':'#888780';
+  const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+  const manBg=dark?'rgba(24,95,165,0.1)':'rgba(230,241,251,0.55)';
+  const birBg=dark?'rgba(163,45,45,0.1)':'rgba(252,235,235,0.55)';
+  const manHd=dark?'rgba(24,95,165,0.25)':'rgba(181,212,244,0.55)';
+  const birHd=dark?'rgba(163,45,45,0.25)':'rgba(247,193,193,0.55)';
+
+  ctx.clearRect(0,0,cw,totalH);
+
+  const manTop=PAD_T, birTop=PAD_T+manBH+SEC_GAP;
+
+  rrf(ctx,PAD_L,manTop,chartW,manBH,5,manBg);
+  rrf(ctx,PAD_L,birTop,chartW,birBH,5,birBg);
+
+  ctx.font='11px "DM Sans",sans-serif'; ctx.textAlign='center';
+  const cur=new Date(minD.getFullYear(),minD.getMonth(),1);
+  while(cur<=maxD){
+    const x=xd(cur);
+    ctx.strokeStyle=gridC; ctx.lineWidth=0.5;
+    ctx.beginPath(); ctx.moveTo(x,PAD_T-4); ctx.lineTo(x,totalH-8); ctx.stroke();
+    ctx.fillStyle=muted;
+    ctx.fillText(cur.toLocaleDateString('en-GB',{month:'short',year:'numeric'}),x+32,PAD_T-10);
+    cur.setMonth(cur.getMonth()+1);
+  }
+
+  const today=new Date();
+  if(today>=minD&&today<=maxD){
+    const x=xd(today);
+    ctx.strokeStyle='#E24B4A'; ctx.lineWidth=1.5; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(x,PAD_T-4); ctx.lineTo(x,totalH-8); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawSec(label,assignments,laneCount,topY,col,hd){
+    rrf(ctx,PAD_L,topY,chartW,SEC_H,5,hd);
+    ctx.fillStyle=col; ctx.font='500 13px "DM Sans",sans-serif'; ctx.textAlign='left';
+    ctx.fillText(label+' — '+laneCount+(laneCount===1?' lane':' lanes'),PAD_L+10,topY+17);
+
+    for(let li=0;li<laneCount;li++){
+      const y=topY+SEC_H+li*laneH+LANE_PAD;
+      ctx.fillStyle=muted; ctx.font='11px "DM Mono",monospace'; ctx.textAlign='right';
+      ctx.fillText('Lane '+(li+1),PAD_L-6,y+BAR_H/2+4);
+    }
+
+    for(const {lane,ev} of assignments){
+      const y=topY+SEC_H+lane*laneH+LANE_PAD;
+      const x1=xp(ev.shipDate), x2=xp(ev.pickupDate);
+      const w=Math.max(x2-x1,4);
+      const pend=ev.status==='Heavy Pencil'||ev.status==='Quoted';
+
+      ctx.globalAlpha=pend?0.32:0.84;
+      ctx.fillStyle=col;
+      rr(ctx,x1,y,w,BAR_H,3); ctx.fill();
+      ctx.globalAlpha=1;
+
+      if(pend){
+        ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+        rr(ctx,x1,y,w,BAR_H,3); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      if(w>44){
+        ctx.fillStyle='#ffffff'; ctx.font='500 10px "DM Sans",sans-serif'; ctx.textAlign='left';
+        ctx.globalAlpha=pend?0.7:1;
+        const lbl=ev.name.length>26?ev.name.substring(0,25)+'…':ev.name;
+        ctx.fillText(lbl,x1+6,y+BAR_H/2+4); ctx.globalAlpha=1;
+      }
+
+      hits.push({x1,x2:x1+w,y1:y,y2:y+BAR_H,ev});
+    }
+  }
+
+  hits=[];
+  drawSec('Manchester (MAN)',manA,manL,manTop,MAN_COL,manHd);
+  drawSec('Birmingham (BIR)',birA,birL,birTop,BIR_COL,birHd);
+}
+
+function rrf(ctx,x,y,w,h,r,fill){
+  ctx.fillStyle=fill; rr(ctx,x,y,w,h,r); ctx.fill();
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+function fmtD(s){ return s?new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''; }
+
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  const found=hits.find(h=>mx>=h.x1&&mx<=h.x2&&my>=h.y1&&my<=h.y2);
+  if(found){
+    const ev=found.ev;
+    tip.style.display='block';
+    const tipX=mx+16, tipY=my-10;
+    tip.style.left=tipX+'px'; tip.style.top=tipY+'px';
+    tip.innerHTML=`<strong>${ev.name}</strong>${ev.eventId}<br>Ship: ${fmtD(ev.shipDate)} (${ev.shipSite})<br>Return: ${fmtD(ev.pickupDate)} (${ev.returnSite})<br>Status: ${ev.status}`;
+  } else { tip.style.display='none'; }
+});
+canvas.addEventListener('mouseleave',()=>tip.style.display='none');
+
+function statusBadge(s){
+  const cls=s==='Confirmed'?'s-confirmed':s==='Heavy Pencil'?'s-pencil':'s-quoted';
+  return `<span class="badge ${cls}">${s}</span>`;
+}
+function depotPill(s){
+  return `<span class="depot-pill dp-${s.toLowerCase()}">${s}</span>`;
+}
+
+function renderTable(){
+  const tbody=document.getElementById('tbody');
+  tbody.innerHTML='';
+  const sorted=[...events].sort((a,b)=>a.shipDate<b.shipDate?-1:1);
+  sorted.forEach(ev=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input type="text" value="${ev.name.replace(/"/g,'&quot;')}" onchange="upd(${ev.id},'name',this.value)" style="min-width:170px"></td>
+      <td><input type="text" value="${ev.eventId}" onchange="upd(${ev.id},'eventId',this.value)" style="min-width:95px;font-family:var(--font-mono);font-size:11px"></td>
+      <td><select onchange="upd(${ev.id},'shipSite',this.value)">
+        <option ${ev.shipSite==='MAN'?'selected':''}>MAN</option>
+        <option ${ev.shipSite==='BIR'?'selected':''}>BIR</option>
+      </select></td>
+      <td><input type="date" value="${ev.shipDate}" onchange="upd(${ev.id},'shipDate',this.value)"></td>
+      <td><select onchange="upd(${ev.id},'returnSite',this.value)">
+        <option ${ev.returnSite==='MAN'?'selected':''}>MAN</option>
+        <option ${ev.returnSite==='BIR'?'selected':''}>BIR</option>
+      </select></td>
+      <td><input type="date" value="${ev.pickupDate}" onchange="upd(${ev.id},'pickupDate',this.value)"></td>
+      <td><select onchange="upd(${ev.id},'status',this.value)">
+        <option ${ev.status==='Confirmed'?'selected':''}>Confirmed</option>
+        <option ${ev.status==='Heavy Pencil'?'selected':''}>Heavy Pencil</option>
+        <option ${ev.status==='Quoted'?'selected':''}>Quoted</option>
+      </select></td>
+      <td><button class="btn-del" onclick="delRow(${ev.id})" title="Remove">×</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function upd(id,field,val){
+  const ev=events.find(e=>e.id===id);
+  if(ev){ ev[field]=val; drawTimeline(); }
+}
+function delRow(id){
+  events=events.filter(e=>e.id!==id);
+  renderTable(); drawTimeline();
+}
+function addRow(){
+  events.push({id:nextId++,name:'New Event',eventId:'',shipSite:'MAN',shipDate:'2026-07-01',returnSite:'MAN',pickupDate:'2026-07-07',status:'Confirmed'});
+  renderTable(); drawTimeline();
+}
+
+renderTable();
+drawTimeline();
+window.addEventListener('resize', drawTimeline);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawTimeline);
+</script>
+</body>
+</html>
